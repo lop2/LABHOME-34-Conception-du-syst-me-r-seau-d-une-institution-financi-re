@@ -1,0 +1,321 @@
+EN 
+conf t
+hostname SERVER-SIDE-ROUTER
+enable password cisco
+line console 0
+password cisco
+login
+exit 
+
+banner motd #  UNAUTHORISED ACCESS !!!!!!#
+NO IP domain lookup
+service password-enc
+do wr
+
+
+username cisco password cisco
+ip domain-name cisco.com
+
+crypt key generate rsa 
+
+
+1024
+
+ip ssh version 2 
+line vty 0 15
+login local 
+transport input ssh
+exit
+do wr
+************************
+VLAN 
+    DATA=10(20,30,40,50)
+    VOICE=120
+***************************
+en
+conf t
+vlan 50
+name DATA
+vlan 120
+name VOICE 
+EXIT
+
+INT RANGE F0/1-2
+SW MODE TRUNK
+EXIT
+
+INT RANGE F0/3-24
+SW MODE ACCESS 
+SW ACCESS VLAN 50
+SW VOICE VLAN 120
+
+EXIT
+
+DO WR
+
+
+************************************
+
+INT range GIG1/0/2-6
+SW MODE TRUNK
+EXIT 
+vlan 10
+name HR
+VLAN 20
+NAME CS 
+VLAN 30
+NAME MK
+VLAN 40
+NAME LM
+vlan 50
+name IT
+vlan 120
+name VOICE 
+EXIT
+*******************************************
+
+
+
+int range f0/2-5
+sw mode access 
+sw port-security maximum 1
+sw port-security mac-address sticky
+sw port-security violation shutdown
+exit
+
+int range fa0/6-24 , gig0/1-2
+sw mode access
+sw access vlan 99
+shut 
+
+***************************
+interface GigabitEthernet1/0/1
+NO SW
+IP ADD 192.168.21.17 255.255.255.252
+NO SHU
+DO WR
+--------------
+interface GigabitEthernet1/0/1
+NO SW
+IP ADD 192.168.21.21 255.255.255.252
+NO SHU
+DO WR
+**************************************
+ospf
+
+
+ip routing 
+
+
+router ospf 10
+router-id 1.1.1.1 
+network 10.10.10.0  0.0.0.255 area 0
+network 192.168.21.16  0.0.0.3 area 0
+network 192.168.20.0  0.0.0.63 area 0
+network 192.168.20.64  0.0.0.63 area 0
+network 192.168.20.128  0.0.0.63 area 0
+network 192.168.20.192  0.0.0.31 area 0
+network 192.168.20.224  0.0.0.31 area 0
+
+
+---------
+router ospf 10
+router id 2.2.2.2
+network 10.10.10.0  0.0.0.255 area 0
+network 192.168.21.20  0.0.0.3 area 0
+network 192.168.20.0  0.0.0.63 area 0
+network 192.168.20.64  0.0.0.63 area 0
+network 192.168.20.128  0.0.0.63 area 0
+network 192.168.20.192  0.0.0.31 area 0
+network 192.168.20.224  0.0.0.31 area 0
+
+
+-----------------
+router ospf 10
+router id 3.3.3.3
+network 10.10.10.0  0.0.0.255 area 0
+----------------------------------------
+
+router ospf 10
+router id 4.4.4.4
+network 192.168.21.16  0.0.0.3 area 0
+network 192.168.21.20  0.0.0.3 area 0
+network 190.200.100.0  0.0.0.3 area 0
+network 190.200.100.4  0.0.0.3 area 0
+do wr
+-----------------------------------------------
+router ospf 10
+router id 5.5.5.5
+network 190.200.100.0  0.0.0.3 area 0
+network 190.200.100.8  0.0.0.3 area 0
+-------------------------------------
+router ospf 10
+router id 6.6.6.6
+network 190.200.100.4  0.0.0.3 area 0
+network 190.200.100.12  0.0.0.3 area 0
+do wr
+
+---------------------------
+router ospf 10
+router-id 7.7.7.7
+network 192.168.21.0 0.0.0.15 area 0
+network 190.200.100.8  0.0.0.3 area 0
+network 190.200.100.12  0.0.0.3 area 0
+network 190.200.100.0  0.0.0.3 area 0
+network 190.200.100.4  0.0.0.3 area 0
+do wr
+-------------------------
+
+INT VLAN 10
+IP ADD 192.168.20.1 255.255.255.192
+IP HELPER-ADD 192.168.21.5
+EXIT
+INT VLAN 20
+IP ADD 192.168.20.65 255.255.255.192
+IP HELPER-ADD 192.168.21.5
+EXIT
+INT VLAN 30
+IP ADD 192.168.20.129 255.255.255.192
+IP HELPER-ADD 192.168.21.5
+EXIT
+INT VLAN 40
+IP ADD 192.168.20.193 255.255.255.224
+IP HELPER-ADD 192.168.21.5
+EXIT
+INT VLAN 50
+IP ADD 192.168.20.225 255.255.255.224
+IP HELPER-ADD 192.168.21.5
+EXIT
+---------------------------------
+CONF T
+SERVICE DHCP
+IP DHCP POOL VOICE 
+NETWORK 10.10.10.0 255.255.255.0
+DEFAULT-ROUTER 10.10.10.1
+OPTION 150 IP 10.10.10.10.1
+DNS-SERVER 10.10.10.1
+EXIT
+
+IP DHCP EXCLUDED-ADDRESS 10.10.10.1
+
+TELEPHONY-SERVICE 
+MAX-EPHONE 20
+
+MAX-DN 20
+IP SOURCE-ADDRESS 10.10.10.1 PORT 2000
+AUTO-A
+AUTO ASSIGN 1 TO 20
+EXIT
+
+
+
+EPHONE-DN 1
+
+NUMBER 401
+EXIT
+
+EPHONE-DN 2
+
+NUMBER 402
+EXIT
+
+EPHONE-DN 3
+
+NUMBER 403
+EXIT
+
+EPHONE-DN 4
+
+NUMBER 404
+EXIT
+EPHONE-DN 5
+
+NUMBER 405
+EXIT
+
+EPHONE-DN 6
+
+NUMBER 406
+EXIT
+
+EPHONE-DN 7
+
+NUMBER 407
+EXIT
+
+EPHONE-DN 8
+
+NUMBER 408
+EXIT
+
+EPHONE-DN 9
+
+NUMBER 409
+EXIT
+
+EPHONE-DN 10
+
+NUMBER 410
+EXIT
+
+------------------------
+acess-list 10 permit 192.168.20.224 0.0.0.31 
+access-class 10 deny any
+
+
+line vty 0 15
+access class 10 in 
+exit 
+---------------
+
+int range gig0/0-1
+ip nat inside 
+exit
+int range serual 0/2/0-1
+ip nat outside
+exit
+
+
+
+
+access-list 50 permit 192.168.20.0 0.0.0.255 
+
+ip nat inside source list 50 interface seria0/2/0 overload
+ip nat inside source list 50 interface seria0/2/1 overload
+
+do wr
+-----------------------------------
+site ti site vpn
+access-list 110 permit ip 192.168.20.0 0.0.0.255 192.168.21.0 0.0.0.15
+
+crypto isakmp policy 10
+
+encryption aes 256
+
+authentication pre-share
+
+group 5
+
+exit
+
+crypto isakmp key vpnpa55 address 190.200.100.9
+
+crypto ipsec transform-set VPN-SET esp-aes esp-sha-hmac
+
+crypto map VPN-MAP 10 ipsec-isakmp
+
+
+description VPN connection to SERVERSIDE-SITE.
+
+set peer 190.200.100.9
+
+
+set transform-set VPN-SET
+
+match address 110
+
+exit
+
+Crypto map vpn-map
+Exit
+
